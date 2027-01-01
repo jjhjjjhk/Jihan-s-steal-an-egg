@@ -79,6 +79,8 @@ body { margin:0; font-family: system-ui, 'Malgun Gothic', sans-serif; background
   function T(k){ return __T[k] || k; }
   var actx = null;
   function ensureAC(){
+    // ?block=1 emulates a strict iPad/Chrome autoplay policy: AudioContext stays suspended until the first real gesture.
+    if (window.__simBlocked) return { state: 'suspended', resume: function(){ return Promise.resolve(); } };
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!actx) actx = new AC();
