@@ -321,8 +321,11 @@ body { margin:0; font-family: system-ui, 'Malgun Gothic', sans-serif; background
       ringConfigureAudioSession();
       const el = ringGetEl();
       const now = Date.now();
+      // A silent priming play may be in flight (button press) → take it over as the real, unmuted ring.
+      if (el && _ringWav.priming) { ringCancelPrime(); el.volume = 1.0; }
       // ① Real <audio loop> WAV first — if it is actually playing, never stack Web Audio on top.
       if (el && !el.paused) {
+        if (el.muted) { try { el.muted = false; } catch (e) {} }
         _ringState.audible = true;
         setBanner(false);
         ringSilenceWeb();
