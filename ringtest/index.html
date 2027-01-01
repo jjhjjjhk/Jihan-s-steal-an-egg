@@ -464,6 +464,24 @@ body { margin:0; font-family: system-ui, 'Malgun Gothic', sans-serif; background
     };
   }
   if (q.get('auto') === '1') setTimeout(simulateIncoming, 500);
+
+  // optional longer test window for remote screenshots (?testms=15000) — wraps the production toggle, engine unchanged
+  if (q.get('testms')) {
+    var origToggle = ringTestToggle;
+    ringTestToggle = function(){
+      origToggle();
+      if (_ringTest.active) {
+        clearTimeout(_ringTest.timer);
+        _ringTest.timer = setTimeout(function(){ _ringTest.timer = 0; callStopRing(); }, Number(q.get('testms')) || 3000);
+      }
+    };
+  }
+  // sampler so the timeline can be read back later
+  window.__samples = [];
+  setInterval(function(){
+    var el = document.getElementById('callRingAudio');
+    if (el && window.__samples.length < 400) window.__samples.push([Math.round(performance.now()), el.paused ? 1 : 0, Math.round(el.currentTime * 100) / 100, _ringTest.active ? 1 : 0, _ringState.audible ? 1 : 0]);
+  }, 200);
 })();
 </script>
 </body></html>
